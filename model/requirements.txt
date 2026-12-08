@@ -2,3 +2,11 @@ torch
 torchvision
 timm
 onnx
+onnxscript
+onnxruntime
+wandb
+huggingface_hub
+scikit-learn
+matplotlib
+seaborn
+pillow
