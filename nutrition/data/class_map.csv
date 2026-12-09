@@ -1,0 +1,102 @@
+class_name,display_name,usda_query,fdc_id,verified,notes
+apple_pie,Apple pie,apple pie,2707995,yes,
+baby_back_ribs,Baby back ribs,pork ribs cooked,2705894,yes,
+baklava,Baklava,baklava,2708044,yes,
+beef_carpaccio,Beef carpaccio,beef tenderloin raw,174762,yes,сира за задумом страви - це нормально; сира пісна вирізка + олія/сир дадуть трохи більше
+beef_tartare,Beef tartare,beef ground raw,2705853,yes,сира за задумом страви - це нормально
+beet_salad,Beet salad,beet salad,2710071,yes,"ПЕРЕВІРИТИ: це просто буряк, без заправки - ккал занижені"
+beignets,Beignets,beignet,2708071,yes,
+bibimbap,Bibimbap,bibimbap,2708950,yes,ПЕРЕВІРИТИ: 76 ккал виглядає занизько (реально ~120-150)
+bread_pudding,Bread pudding,bread pudding,2705680,yes,
+breakfast_burrito,Breakfast burrito,breakfast burrito,2707343,yes,
+bruschetta,Bruschetta,bruschetta,2707652,yes,
+caesar_salad,Caesar salad,caesar salad,2709591,yes,ПЕРЕВІРИТИ: запис без соусу - ккал занижені
+cannoli,Cannoli,cannoli,2708052,yes,
+caprese_salad,Caprese salad,tomato mozzarella salad,2705818,yes,
+carrot_cake,Carrot cake,carrot cake,2707859,yes,
+ceviche,Ceviche,ceviche,2706463,yes,сира/маринована риба - це нормально
+cheese_plate,Cheese plate,cheddar cheese,2705770,yes,"суміш сирів - наближення, обрати типовий сир або середнє; ПЕРЕВІРИТИ: наближення - плавлений сир, реальний мікс сирів калорійніший"
+cheesecake,Cheesecake,cheesecake,2707861,yes,
+chicken_curry,Chicken curry,chicken curry,2706437,yes,
+chicken_quesadilla,Chicken quesadilla,chicken quesadilla,2708593,yes,
+chicken_wings,Chicken wings,chicken wings fried,2706068,yes,
+chocolate_cake,Chocolate cake,chocolate cake,2707866,yes,
+chocolate_mousse,Chocolate mousse,chocolate mousse,168777,yes,
+churros,Churros,churro,2708070,yes,
+clam_chowder,Clam chowder,clam chowder,2707139,yes,
+club_sandwich,Club sandwich,club sandwich,2706997,yes,
+crab_cakes,Crab cakes,crab cake,2706549,yes,
+creme_brulee,Creme brulee,creme brulee,2705684,yes,ПЕРЕВІРИТИ: 113 ккал занизько (реально ~250)
+croque_madame,Croque madame,ham and cheese sandwich egg,2707322,yes,тост шинка+сир+яйце; точного запису може не бути; наближення: сендвіч на круасані з шинкою і яйцем
+cup_cakes,Cup cakes,cupcake,2707853,yes,
+deviled_eggs,Deviled eggs,deviled eggs,2707181,yes,
+donuts,Donuts,doughnut,2708062,yes,
+dumplings,Dumplings,dumpling meat filled,169773,yes,ПЕРЕВІРИТИ: наближення (заморожені свинина+овочі)
+edamame,Edamame,edamame prepared,2707436,yes,
+eggs_benedict,Eggs Benedict,eggs benedict,2707180,yes,
+escargots,Escargots,snails cooked,167744,yes,"ПЕРЕВІРИТИ: сирі равлики, без масла - ккал занижені"
+falafel,Falafel,falafel,172455,yes,вибрано 333 (SR Legacy); запис FNDDS 514 виглядає завищеним
+filet_mignon,Filet mignon,beef tenderloin steak cooked,2705841,yes,
+fish_and_chips,Fish and chips,fish battered fried,174195,yes,; ПЕРЕВІРИТИ: наближення - смажена панірована риба без картоплі
+foie_gras,Foie gras,goose liver pate,171100,yes,
+french_fries,French fries,french fries,169009,yes,вибрано ресторанний запис; FNDDS 198 ккал занизько
+french_onion_soup,French onion soup,onion soup,2710108,yes,
+french_toast,French toast,french toast,2708335,yes,
+fried_calamari,Fried calamari,squid fried,2706334,yes,
+fried_rice,Fried rice,fried rice,2708952,yes,
+frozen_yogurt,Frozen yogurt,frozen yogurt,2705451,yes,
+garlic_bread,Garlic bread,garlic bread,2707626,yes,
+gnocchi,Gnocchi,gnocchi,2708722,yes,
+greek_salad,Greek salad,greek salad,2709830,yes,ПЕРЕВІРИТИ: без заправки - ккал занижені
+grilled_cheese_sandwich,Grilled cheese sandwich,grilled cheese sandwich,2705801,yes,
+grilled_salmon,Grilled salmon,salmon cooked grilled,2706287,yes,
+guacamole,Guacamole,guacamole,2709307,yes,
+gyoza,Gyoza,gyoza potsticker,2708706,yes,наближення: смажений potsticker
+hamburger,Hamburger,hamburger,2706920,yes,
+hot_and_sour_soup,Hot and sour soup,hot and sour soup,2707136,yes,
+hot_dog,Hot dog,hot dog with bun,2707061,yes,
+huevos_rancheros,Huevos rancheros,huevos rancheros,2707191,yes,
+hummus,Hummus,hummus,2707402,yes,
+ice_cream,Ice cream,ice cream vanilla,2705630,yes,
+lasagna,Lasagna,lasagna meat,2708752,yes,
+lobster_bisque,Lobster bisque,lobster bisque soup,2707140,yes,
+lobster_roll_sandwich,Lobster roll sandwich,lobster salad sandwich,2707039,yes,наближення: сендвіч із салатом з морепродуктів
+macaroni_and_cheese,Macaroni and cheese,macaroni and cheese,2708811,yes,
+macarons,Macarons,macaron almond meringue cookie,2707941,yes,"французьке macaron, НЕ кокосове macaroon; ПЕРЕВІРИТИ: точного запису немає, наближення (меренга)"
+miso_soup,Miso soup,miso soup,2707455,yes,
+mussels,Mussels,mussels cooked,174217,yes,
+nachos,Nachos,nachos with cheese,2708576,yes,
+omelette,Omelette,omelet cheese,2707209,yes,
+onion_rings,Onion rings,onion rings,2710055,yes,
+oysters,Oysters,oysters raw,2706351,yes,сира за задумом страви - це нормально
+pad_thai,Pad Thai,pad thai,2708804,yes,
+paella,Paella,paella,2706723,yes,
+pancakes,Pancakes,pancakes,2708304,yes,
+panna_cotta,Panna cotta,custard,2705698,yes,; наближення: загальний мус/десерт
+peking_duck,Peking duck,duck roasted,2706141,yes,"ПЕРЕВІРИТИ: 154 ккал занизько, з шкіркою ~300"
+pho,Pho,pho beef noodle soup,2707124,yes,
+pizza,Pizza,pizza cheese,172040,yes,
+pork_chop,Pork chop,pork chop cooked,2705867,yes,
+poutine,Poutine,poutine,2709469,yes,ПЕРЕВІРИТИ: наближення (картопля фрі із сиром)
+prime_rib,Prime rib,beef rib roasted,170620,yes,
+pulled_pork_sandwich,Pulled pork sandwich,pulled pork sandwich,2706975,yes,
+ramen,Ramen,ramen noodle soup,2709152,yes,"ПЕРЕВІРИТИ: порожній бульйон з локшиною, ккал занижені"
+ravioli,Ravioli,ravioli meat,2708764,yes,
+red_velvet_cake,Red velvet cake,red velvet cake,2707884,yes,
+risotto,Risotto,risotto,2709094,yes,
+samosa,Samosa,samosa,2708730,yes,
+sashimi,Sashimi,sashimi,2706284,yes,сира за задумом страви - це нормально
+scallops,Scallops,scallops cooked,2706357,yes,
+seaweed_salad,Seaweed salad,seaweed salad,2710100,yes,наближення: маринований морський салат
+shrimp_and_grits,Shrimp and grits,shrimp and grits,2708369,yes,"ПЕРЕВІРИТИ: лише крупа з сиром, без креветок"
+spaghetti_bolognese,Spaghetti bolognese,spaghetti meat sauce,167680,yes,
+spaghetti_carbonara,Spaghetti carbonara,pasta cream sauce,2708811,yes,; наближення: макарони із сиром
+spring_rolls,Spring rolls,spring roll,2708701,yes,наближення: смажений egg roll
+steak,Steak,beef steak cooked,2705841,yes,наближення: яловичий стейк з вирізки (як filet_mignon)
+strawberry_shortcake,Strawberry shortcake,strawberry shortcake,2707896,yes,
+sushi,Sushi,sushi,2708959,yes,
+tacos,Tacos,taco beef,2708535,yes,"ПЕРЕВІРИТИ: наближення - буріто з яловичиною і сиром, точного тако немає"
+takoyaki,Takoyaki,octopus,171982,yes,; наближення: смажений кальмар (кульки з восьминогом)
+tiramisu,Tiramisu,tiramisu,2705702,yes,
+tuna_tartare,Tuna tartare,tuna raw,2706308,yes,сира за задумом страви - це нормально
+waffles,Waffles,waffle,2708312,yes,
