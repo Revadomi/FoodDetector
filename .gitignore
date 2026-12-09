@@ -23,3 +23,8 @@ env/
 # Editor and OS files
 .DS_Store
 .vscode/
+
+# Model training artifacts
+model/data/
+model/*.pt
+model/wandb/

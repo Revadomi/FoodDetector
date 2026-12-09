@@ -1,0 +1,5 @@
+{
+  "test_accuracy": 0.8481980198019802,
+  "test_top5_accuracy": 0.961980198019802,
+  "model": "efficientnet_b0"
+}
