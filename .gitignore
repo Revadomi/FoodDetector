@@ -23,3 +23,6 @@ env/
 # Editor and OS files
 .DS_Store
 .vscode/
+
+# TypeScript build cache
+*.tsbuildinfo
