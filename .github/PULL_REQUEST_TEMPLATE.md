@@ -1,10 +1,10 @@
-## Summary
+## Короткий опис
 
-<!-- Describe the change. -->
+<!-- Опишіть зміни. -->
 
-## Checklist
+## Перевірний список
 
-- [ ] I tested the change locally.
-- [ ] I updated relevant documentation.
-- [ ] I added or updated tests where needed.
-- [ ] I reviewed the changes for secrets and unrelated files.
+- [ ] Я перевірив/перевірила зміни локально.
+- [ ] Я оновив/оновила відповідну документацію.
+- [ ] За потреби я додав/додала або оновив/оновила тести.
+- [ ] Я перевірив/перевірила зміни на наявність секретів і сторонніх файлів.

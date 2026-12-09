@@ -1,3 +1,3 @@
-photo,class_name,api_name,api_portion_g,api_kcal
-EXAMPLE_pizza.jpg,pizza,Cheese pizza,200,530
-EXAMPLE_sushi.jpg,sushi,Salmon nigiri,180,310
+photo_id,class_name,service,api_food_name,fooddetector_portion_g,api_portion_g,fooddetector_kcal,api_kcal,abs_error_kcal,abs_error_pct,fooddetector_kcal_per_100g,api_kcal_per_100g,abs_error_kcal_per_100g,abs_error_pct_per_100g,notes
+DEMO_pizza.jpg,pizza,СИНТЕТИЧНИЙ ПРИКЛАД,Cheese pizza,200,200,542,530,12,2.21,271,265,6,2.21,"Вигадані API-значення для демонстрації; не є результатом запиту"
+DEMO_sushi.jpg,sushi,СИНТЕТИЧНИЙ ПРИКЛАД,Salmon nigiri,180,180,169.2,310,140.8,83.22,94,172.22,78.22,83.22,"Вигадані API-значення для демонстрації; не є результатом запиту"

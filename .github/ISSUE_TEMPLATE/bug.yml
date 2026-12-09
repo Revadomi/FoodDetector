@@ -1,26 +1,26 @@
-name: Bug report
-description: Report a reproducible problem.
+name: Повідомлення про помилку
+description: Опишіть проблему, яку можна відтворити.
 title: "bug: "
 labels: ["bug"]
 body:
   - type: textarea
     id: description
     attributes:
-      label: What happened?
-      description: Include the expected behavior and what actually happened.
+      label: Що сталося?
+      description: Опишіть очікувану та фактичну поведінку.
     validations:
       required: true
   - type: textarea
     id: reproduce
     attributes:
-      label: Steps to reproduce
-      description: List the steps needed to reproduce the issue.
+      label: Кроки відтворення
+      description: Перелічіть кроки, потрібні для відтворення проблеми.
     validations:
       required: true
   - type: textarea
     id: environment
     attributes:
-      label: Environment
-      description: Browser, OS, and relevant project version.
+      label: Середовище
+      description: Браузер, ОС і відповідна версія проєкту.
     validations:
       required: false

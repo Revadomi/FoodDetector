@@ -1,36 +1,36 @@
 # FoodDetector
 
-FoodDetector recognizes one of the 101 Food-101 dish classes from a photo and estimates calories and macronutrients for a selected portion. Recognition runs in the browser; nutrition values are read from Supabase and sourced from USDA FoodData Central.
+FoodDetector розпізнає одну з 101 категорії Food-101 за фотографією та оцінює калорійність і макронутрієнти вибраної порції. Розпізнавання виконується у браузері, а харчові дані читаються з Supabase і походять із USDA FoodData Central.
 
-## How it works
+## Як працює застосунок
 
-1. The user uploads a JPG, PNG, or WEBP photo, or captures one with the camera.
-2. The app preprocesses the image and runs the ONNX model in the browser with `onnxruntime-web`.
-3. The highest-scoring Food-101 class is used to look up kcal and macros in Supabase `foods`.
-4. The user selects a stored small/medium/large portion or enters custom grams. Calories and macros are recalculated from the per-100-g values.
+1. Користувач завантажує JPG, PNG або WEBP або робить фото камерою.
+2. Застосунок обробляє зображення та запускає ONNX-модель у браузері через `onnxruntime-web`.
+3. Найімовірніший клас Food-101 використовується для пошуку калорій і макронутрієнтів у таблиці Supabase `foods`.
+4. Користувач обирає збережену малу, середню чи велику порцію або вводить власну вагу. Калорійність і макронутрієнти перераховуються за значеннями на 100 г.
 
-The model classifies only the 101 Food-101 categories; it does not detect unknown dishes or estimate portion weight from pixels. Nutrition and portion values are reference estimates, not a medical or measurement device.
+Модель розпізнає лише 101 клас Food-101: вона не визначає невідомі страви та не оцінює вагу порції за зображенням. Харчові значення й типові порції є довідковими оцінками, а не вимірюванням чи медичною рекомендацією.
 
-## Architecture
+## Архітектура
 
-- **Web app:** Next.js and TypeScript in [`app/`](./app/). Inference and image preprocessing run client-side.
-- **Model:** PyTorch/timm EfficientNet-B0 exported to ONNX; labels and model assets are served from `app/public/models/`. See [`model/README.md`](./model/README.md).
-- **Nutrition:** USDA FoodData Central mapping, import scripts, and calorie calculations in [`nutrition/`](./nutrition/).
-- **Database:** Supabase Postgres schema and RLS policies in [`supabase/migrations/`](./supabase/migrations/).
-- **Project report:** Nutrition methodology and comparison work in [`docs/`](./docs/).
+- **Вебзастосунок:** Next.js і TypeScript у [`app/`](./app/). Інференс і попередня обробка фото виконуються на клієнті.
+- **Модель:** PyTorch/timm EfficientNet-B0, експортована в ONNX. Модель і labels розміщені в `app/public/models/`. Деталі — у [`model/README.md`](./model/README.md).
+- **Харчові дані:** зіставлення з USDA FoodData Central, імпортери та розрахунки — у [`nutrition/`](./nutrition/).
+- **База даних:** схема Supabase Postgres і RLS-політики — у [`supabase/migrations/`](./supabase/migrations/).
+- **Звіт:** методика даних і статус порівняння — у [`docs/`](./docs/).
 
-## Run locally
+## Локальний запуск
 
-### Web app
+### Вебзастосунок
 
-Use a Node.js version supported by Next.js 15. Create `app/.env.local` with only the public client settings:
+Потрібна версія Node.js, сумісна з Next.js 15. Створіть `app/.env.local` і вкажіть лише публічні налаштування клієнта:
 
 ```dotenv
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 ```
 
-Apply the SQL migrations in `supabase/migrations/` to your Supabase project and populate its `foods` table before expecting nutrition results. Do not put a service-role key in the Next.js app environment.
+Застосуйте SQL-міграції з `supabase/migrations/` до свого проєкту Supabase та наповніть таблицю `foods`. Без рядків у таблиці застосунок не зможе показати харчову цінність. Не додавайте service-role ключ до середовища Next.js.
 
 ```sh
 cd app
@@ -38,9 +38,9 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Next.js. The app can recognize photos in the browser, but nutrition lookup requires a configured, populated Supabase project.
+Відкрийте локальну адресу, яку виведе Next.js.
 
-### Nutrition tests and import
+### Тести й імпорт харчових даних
 
 ```sh
 cd nutrition
@@ -48,9 +48,9 @@ python -m pip install -r requirements.txt
 pytest
 ```
 
-The bulk USDA importer loads `FDC_API_KEY`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` from `nutrition/.env` (or the process environment). The single-food importer reads them from the process environment. Review class mappings and USDA results before importing production data. The bulk import script supports `--dry-run`; it does not write to Supabase, but it does create/update `nutrition/data/foods_export.csv`.
+Масовий імпортер читає `FDC_API_KEY`, `SUPABASE_URL` і `SUPABASE_SERVICE_ROLE_KEY` із `nutrition/.env` або змінних процесу. Одноразовий імпортер читає їх зі змінних процесу. Перевіряйте зіставлення та дані USDA перед імпортом у робочу базу. Режим `--dry-run` не змінює Supabase, але звертається до USDA і створює або перезаписує `nutrition/data/foods_export.csv`.
 
-### App checks
+### Перевірки вебзастосунку
 
 ```sh
 cd app
@@ -58,20 +58,20 @@ npm run lint
 npm run build
 ```
 
-## Model snapshot
+## Поточні результати моделі
 
-The current committed metrics report **84.82% test top-1 accuracy** and **96.20% top-5 accuracy**. Top-1 is below the project's 85% target. The test split is the official Food-101 test set. See [`model/metrics.json`](./model/metrics.json) and [`model/confusion_matrix.png`](./model/confusion_matrix.png) for the recorded results.
+За збереженими метриками test top-1 accuracy становить **84.82%**, а top-5 — **96.20%**. Top-1 результат нижчий за ціль проєкту 85%. Дані наведені в [`model/metrics.json`](./model/metrics.json), матриця помилок — у [`model/confusion_matrix.png`](./model/confusion_matrix.png).
 
-## Deployment
+## Розгортання
 
-The repository does not record a live deployment URL. Add the verified Vercel URL here after deployment.
+Посилання на робочий Vercel deployment у репозиторії не зафіксоване. Додайте сюди перевірену адресу після публікації.
 
-## Repository map
+## Структура репозиторію
 
 ```text
-app/          Next.js web app and browser ONNX assets
-model/        Training, evaluation, ONNX export, labels, and metrics
-nutrition/    USDA mapping/import tools, portions, and calorie tests
-supabase/     Database migrations and row-level security policies
-docs/         Nutrition methodology and comparison report
+app/          Next.js-застосунок і ONNX-ресурси браузера
+model/        Навчання, оцінювання, ONNX-експорт, labels і метрики
+nutrition/    USDA-зіставлення, імпортери, порції й тести калорійності
+supabase/     Міграції бази даних і RLS-політики
+docs/         Методика харчових даних і звіт порівняння
 ```

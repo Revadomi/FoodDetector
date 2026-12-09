@@ -1,19 +1,19 @@
-name: Task
-description: Propose a project task.
+name: Завдання
+description: Запропонуйте завдання для проєкту.
 title: "task: "
 labels: ["task"]
 body:
   - type: textarea
     id: goal
     attributes:
-      label: Goal
-      description: What should this task accomplish?
+      label: Мета
+      description: Якого результату потрібно досягти?
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
-      label: Acceptance criteria
-      description: List the conditions that define completion.
+      label: Критерії приймання
+      description: Перелічіть умови, за якими завдання вважатиметься завершеним.
     validations:
       required: true

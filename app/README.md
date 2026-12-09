@@ -1,3 +1,28 @@
-# App
+# Вебзастосунок
 
-Next.js web application and API routes, owned by the full-stack developer.
+Клієнтський вебзастосунок на Next.js і TypeScript. Розпізнавання виконується у браузері через `onnxruntime-web`; харчова інформація читається з Supabase.
+
+## Налаштування
+
+Створіть `.env.local` у цьому каталозі:
+
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+```
+
+Для роботи харчових результатів потрібна таблиця `foods`, наповнена USDA-даними та трьома значеннями порцій для кожного класу. Service-role ключ не потрібен і не має бути доступним клієнтському застосунку.
+
+## Запуск і перевірки
+
+```sh
+npm ci
+npm run dev
+```
+
+```sh
+npm run lint
+npm run build
+```
+
+Для повної інструкції та архітектури див. кореневий [`README.md`](../README.md).

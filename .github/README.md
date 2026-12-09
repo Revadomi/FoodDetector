@@ -1,3 +1,3 @@
-# GitHub project configuration
+# Налаштування GitHub
 
-Issue and pull request templates plus CI workflows, maintained by the lead/DevOps owner.
+У цьому каталозі зберігаються шаблони issue та pull request, а також CI workflows. Підтримуються відповідальним за репозиторій.

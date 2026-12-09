@@ -1,3 +1,6 @@
-# Documentation
+# Документація та звіт
 
-Project report, diagrams, and architecture notes, maintained by the whole team.
+- [`nutrition-data.md`](./nutrition-data.md) — джерела харчових даних, стан зіставлень із USDA, порції, методика розрахунку та статус порівняння з API.
+- [`calorie_comparison.csv`](./calorie_comparison.csv) — шаблон таблиці з двома синтетичними прикладами; фактичних вимірювань API у ній немає.
+
+Архітектуру, локальний запуск і структуру репозиторію описано в кореневому [`README.md`](../README.md). Параметри навчання та контракт моделі — у [`model/README.md`](../model/README.md).

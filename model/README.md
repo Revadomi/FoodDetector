@@ -1,49 +1,49 @@
-# Food-101 model
+# Модель Food-101
 
-The model is an EfficientNet-B0 from `timm`, initialized with ImageNet weights and fine-tuned for the 101 Food-101 categories. Training, evaluation, ONNX export, and the PyTorch/ONNX comparison are implemented in [`train_food101.py`](./train_food101.py).
+Використовується EfficientNet-B0 із `timm`, попередньо навчена на ImageNet і донавчена для 101 класу Food-101. Навчання, оцінювання, експорт ONNX і порівняння PyTorch/ONNX реалізовані в [`train_food101.py`](./train_food101.py).
 
-## Dataset and training
+## Дані й навчання
 
-`torchvision.datasets.Food101` supplies the official train and test splits. The official training split is divided randomly with seed 42 into 68,175 training images and 7,575 validation images; the official 25,250-image test split is held out.
+Офіційні train і test вибірки завантажуються через `torchvision.datasets.Food101`. Train-вибірка випадково поділяється з seed 42: 68 175 зображень для навчання та 7 575 для валідації. Офіційна test-вибірка містить 25 250 зображень і не використовується під час навчання.
 
-Training uses random resized crops to 224×224 (scale 0.6–1.0), horizontal flips, rotations up to 20°, and brightness/contrast jitter. The classifier head is trained for 3 epochs with AdamW at `1e-3`; then all layers are fine-tuned for 12 epochs with AdamW at `2e-4` and cosine annealing. Batch size is 64, weight decay is `1e-2`, and cross-entropy uses label smoothing 0.1. The best validation-accuracy checkpoint is evaluated.
+Аугментації: випадковий crop 224×224 (scale 0,6–1,0), горизонтальне віддзеркалення, повороти до 20°, зміни яскравості й контрасту. Спочатку класифікатор навчається 3 епохи з AdamW і `lr=1e-3`, потім уся мережа донавчається 12 епох з AdamW, `lr=2e-4` та cosine annealing. Batch size — 64, weight decay — `1e-2`, cross-entropy використовує label smoothing 0,1. Для оцінювання обирається checkpoint із найкращою validation accuracy.
 
-## Recorded metrics
+## Збережені метрики
 
-| Metric | Recorded value |
+| Метрика | Значення |
 |---|---:|
-| Test top-1 accuracy | 84.82% |
-| Test top-5 accuracy | 96.20% |
-| Validation top-1 accuracy | 80.3% |
+| Test top-1 accuracy | 84,82% |
+| Test top-5 accuracy | 96,20% |
+| Validation top-1 accuracy | 80,3% |
 
-The test top-1 result is below the project target of 85%. See [`metrics.json`](./metrics.json) and [`confusion_matrix.png`](./confusion_matrix.png).
+Test top-1 нижчий за ціль проєкту 85%. Дані: [`metrics.json`](./metrics.json); матриця помилок: [`confusion_matrix.png`](./confusion_matrix.png).
 
-## ONNX contract
+## Контракт ONNX
 
-- Model: `food101.onnx`, opset 17; input `input`, output `probs`.
-- Input: `float32`, shape `[1, 3, 224, 224]`, RGB channels in NCHW order.
-- Output: 101 probabilities in the exact order in [`labels.json`](./labels.json); softmax is part of the ONNX graph.
+- Модель: `food101.onnx`, opset 17; ім’я входу `input`, виходу — `probs`.
+- Вхід: `float32`, форма `[1, 3, 224, 224]`, RGB-канали в порядку NCHW.
+- Вихід: 101 імовірність у порядку [`labels.json`](./labels.json); softmax включено до ONNX-графа.
 
-## Inference preprocessing
+## Попередня обробка для інференсу
 
-Apply these steps in order:
+Порядок операцій:
 
-1. Decode as RGBA and composite transparent pixels over **white**, then convert to RGB. Food-101 training/evaluation images are RGB.
-2. Resize the shorter side to 256 px, preserve aspect ratio, and use bilinear interpolation. For the longer side, use the integer-truncated scaled size.
-3. Center-crop to 224×224.
-4. Convert pixel values from `[0, 255]` to `[0, 1]`.
-5. Normalize channels with mean `[0.485, 0.456, 0.406]` and standard deviation `[0.229, 0.224, 0.225]`.
-6. Convert HWC to CHW and add the batch dimension.
+1. Декодувати зображення як RGBA, прозорі ділянки скомпонувати на **білому** тлі, потім перетворити на RGB. Зображення Food-101 для train/eval є RGB.
+2. Масштабувати коротшу сторону до 256 px зі збереженням пропорцій і bilinear interpolation. Розмір довшої сторони округлити вниз до цілого.
+3. Зробити центральний crop 224×224.
+4. Перевести значення пікселів із `[0, 255]` у `[0, 1]`.
+5. Нормалізувати канали: mean `[0.485, 0.456, 0.406]`, std `[0.229, 0.224, 0.225]`.
+6. Переставити HWC у CHW і додати batch dimension.
 
-The browser preprocessing uses a white canvas before drawing the image, so transparent PNGs follow the same white-background policy. The Python photo-test helper uses the same policy.
+У браузері прозорість компонується на білому canvas; Python helper використовує те саме біле тло. Обидві реалізації застосовують bilinear resize, але різні графічні рушії можуть давати незначні відмінності окремих пікселів.
 
-## ONNX verification and hosted weights
+## Перевірка ONNX і ваги
 
-The training script compares PyTorch and ONNX predictions on 10 test images. The recorded run reported matching top-1 predictions on all 10 and maximum absolute probability difference below `1e-6`.
+Скрипт тренування порівнює PyTorch і ONNX на 10 тестових зображеннях. У збереженому звіті вказано збіг top-1 для всіх 10 та максимальну абсолютну різницю імовірностей менше `1e-6`.
 
 - Hugging Face: https://huggingface.co/bohdanartym/food101-efficientnet
-- Training run: https://forge.coreweave.com/wandb/bogdanartym-/food-detector/runs/qmvdqnhd
+- Запуск навчання: https://forge.coreweave.com/wandb/bogdanartym-/food-detector/runs/qmvdqnhd
 
-## Limitations
+## Обмеження
 
-The classifier always selects among the 101 Food-101 classes and does not estimate portion weight. The reported accuracy is below the 85% project target.
+Класифікатор завжди обирає один із 101 класів і не оцінює вагу порції. Поточна test top-1 accuracy нижча за ціль 85%.
