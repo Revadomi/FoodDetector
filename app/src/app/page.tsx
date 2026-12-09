@@ -7,8 +7,10 @@ import {
   type FormEvent,
 } from "react";
 
-import type { PredictionResult } from "@/types/prediction";
-import PortionSelector from "@/components/PortionSelector";
+import {
+  recognizeFood,
+  type RecognitionResult,
+} from "@/lib/inference";
 
 const MAX_FILE_SIZE = 4 * 1024 * 1024;
 
@@ -20,7 +22,8 @@ const ALLOWED_TYPES = [
 
 export default function Home() {
   const [file, setFile] = useState<File | null>(null);
-  const [result, setResult] = useState<PredictionResult | null>(null);
+  const [result, setResult] =
+    useState<RecognitionResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
@@ -48,6 +51,7 @@ export default function Home() {
   useEffect(() => {
     return () => {
       cameraRequestRef.current += 1;
+
       streamRef.current?.getTracks().forEach((track) => {
         track.stop();
       });
@@ -60,14 +64,15 @@ export default function Home() {
     }
   }, [isCameraOpen]);
 
-  // Validate and preview the selected image
   async function handleFileChange(selectedFile: File | null) {
     if (!selectedFile) return;
 
     setError(null);
 
     if (!ALLOWED_TYPES.includes(selectedFile.type)) {
-      setError("Invalid file type. Please choose a JPG, PNG or WEBP image.");
+      setError(
+        "Invalid file type. Please choose a JPG, PNG or WEBP image."
+      );
       return;
     }
 
@@ -264,7 +269,6 @@ export default function Home() {
     );
   }
 
-  // Send the image to the prediction API
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -276,7 +280,9 @@ export default function Home() {
     }
 
     if (!navigator.onLine) {
-      setError("No internet connection. Please reconnect and try again.");
+      setError(
+        "No internet connection. Please reconnect and try again."
+      );
       return;
     }
 
@@ -284,57 +290,32 @@ export default function Home() {
     setError(null);
     setResult(null);
 
-    const controller = new AbortController();
-
-    const timeoutId = window.setTimeout(() => {
-      controller.abort();
-    }, 30000);
-
     try {
-      const formData = new FormData();
-      formData.append("photo", file);
-
-      const response = await fetch("/api/predict", {
-        method: "POST",
-        body: formData,
-        signal: controller.signal,
-      });
-
-      if (response.status === 413) {
-        throw new Error("The uploaded image is too large.");
-      }
-
-      if (!response.ok) {
-        throw new Error(
-          "Unable to analyze the image. Please try again."
-        );
-      }
-
-      const prediction: PredictionResult =
-        await response.json();
+      const prediction = await recognizeFood(file);
 
       setResult(prediction);
-    } catch (requestError) {
+    } catch (recognitionError) {
+      console.error(
+        "Food recognition error:",
+        recognitionError
+      );
+
       if (!navigator.onLine) {
         setError(
           "Internet connection lost. Please reconnect and try again."
         );
-      } else if (
-        requestError instanceof DOMException &&
-        requestError.name === "AbortError"
-      ) {
-        setError("The request timed out. Please try again.");
-      } else if (requestError instanceof TypeError) {
-        setError("Connection failed. Please try again.");
+      } else if (recognitionError instanceof TypeError) {
+        setError(
+          "Unable to load the required resources. Please try again."
+        );
       } else {
         setError(
-          requestError instanceof Error
-            ? requestError.message
-            : "Something went wrong."
+          recognitionError instanceof Error
+            ? recognitionError.message
+            : "Unable to recognize the food. Please try again."
         );
       }
     } finally {
-      window.clearTimeout(timeoutId);
       setIsLoading(false);
     }
   }
@@ -415,7 +396,6 @@ export default function Home() {
               ) : preview ? (
                 <div className="photo-container">
                   <div className="photo-preview">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={preview}
                       alt="Selected food photo"
@@ -567,8 +547,7 @@ export default function Home() {
                 <h3>Analyzing your meal...</h3>
 
                 <p>
-                  Identifying your food and calculating
-                  its nutritional value.
+                  Identifying your food using the AI model.
                 </p>
               </div>
             ) : !result ? (
@@ -579,15 +558,11 @@ export default function Home() {
 
                 <p>
                   Upload and analyze a food photo to see
-                  its nutritional information here.
+                  the recognition results here.
                 </p>
               </div>
             ) : (
               <div className="result-content">
-                <span className="demo-label">
-                  Demo result
-                </span>
-
                 <div className="food-heading">
                   <div>
                     <h3 className="food-name">
@@ -601,15 +576,14 @@ export default function Home() {
                   </div>
 
                   <div className="calorie-small">
-                    <strong>{result.kcalPer100g}</strong>
+                    <strong>—</strong>
                     <span>kcal / 100 g</span>
                   </div>
                 </div>
 
-                <PortionSelector
-                  defaultGrams={result.portionGrams}
-                  kcalPer100g={result.kcalPer100g}
-                />
+                <p className="subtitle">
+                  Nutritional information is currently unavailable.
+                </p>
 
                 <div className="predictions">
                   <h3>Top 5 predictions</h3>
