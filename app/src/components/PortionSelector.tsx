@@ -6,7 +6,9 @@ import styles from "./PortionSelector.module.css";
 type PortionType = "small" | "medium" | "large" | "custom";
 
 type PortionSelectorProps = {
-  defaultGrams: number;
+  smallPortionGrams: number;
+  mediumPortionGrams: number;
+  largePortionGrams: number;
   kcalPer100g: number;
   proteinPer100g: number;
   fatPer100g: number;
@@ -14,7 +16,9 @@ type PortionSelectorProps = {
 };
 
 export default function PortionSelector({
-  defaultGrams,
+  smallPortionGrams,
+  mediumPortionGrams,
+  largePortionGrams,
   kcalPer100g,
   proteinPer100g,
   fatPer100g,
@@ -24,24 +28,24 @@ export default function PortionSelector({
     useState<PortionType>("medium");
 
   const [grams, setGrams] = useState(
-    String(defaultGrams)
+    String(mediumPortionGrams)
   );
 
   const portions = [
     {
       id: "small" as const,
       label: "Small",
-      grams: Math.max(1, Math.round(defaultGrams * 2 / 3)),
+      grams: smallPortionGrams,
     },
     {
       id: "medium" as const,
       label: "Medium",
-      grams: defaultGrams,
+      grams: mediumPortionGrams,
     },
     {
       id: "large" as const,
       label: "Large",
-      grams: Math.round(defaultGrams * 1.5),
+      grams: largePortionGrams,
     },
   ];
 

@@ -16,11 +16,14 @@ export async function preprocessImage(
     image.src = imageUrl;
     await image.decode();
 
-    const scale =
-      RESIZE_SIZE / Math.min(image.width, image.height);
-
-    const resizedWidth = Math.round(image.width * scale);
-    const resizedHeight = Math.round(image.height * scale);
+    const resizedWidth =
+      image.width <= image.height
+        ? RESIZE_SIZE
+        : Math.floor((RESIZE_SIZE * image.width) / image.height);
+    const resizedHeight =
+      image.height <= image.width
+        ? RESIZE_SIZE
+        : Math.floor((RESIZE_SIZE * image.height) / image.width);
 
     const resizeCanvas = document.createElement("canvas");
     resizeCanvas.width = resizedWidth;
@@ -43,13 +46,8 @@ export async function preprocessImage(
       resizedHeight
     );
 
-    const cropX = Math.round(
-      (resizedWidth - IMAGE_SIZE) / 2
-    );
-
-    const cropY = Math.round(
-      (resizedHeight - IMAGE_SIZE) / 2
-    );
+    const cropX = centerCropOffset(resizedWidth);
+    const cropY = centerCropOffset(resizedHeight);
 
     const canvas = document.createElement("canvas");
     canvas.width = IMAGE_SIZE;
@@ -110,4 +108,16 @@ export async function preprocessImage(
   } finally {
     URL.revokeObjectURL(imageUrl);
   }
+}
+
+function centerCropOffset(size: number): number {
+  const offset = (size - IMAGE_SIZE) / 2;
+  const lower = Math.floor(offset);
+  const fraction = offset - lower;
+
+  if (fraction === 0.5) {
+    return lower % 2 === 0 ? lower : lower + 1;
+  }
+
+  return Math.round(offset);
 }

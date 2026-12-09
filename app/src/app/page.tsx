@@ -21,8 +21,6 @@ import PortionSelector from "@/components/PortionSelector";
 
 const MAX_FILE_SIZE = 4 * 1024 * 1024;
 
-const DEFAULT_PORTION_GRAMS = 150;
-
 const ALLOWED_TYPES = [
   "image/jpeg",
   "image/png",
@@ -660,7 +658,9 @@ export default function Home() {
 
                     <PortionSelector
                       key={result.class}
-                      defaultGrams={DEFAULT_PORTION_GRAMS}
+                      smallPortionGrams={nutrition.portion_small_g}
+                      mediumPortionGrams={nutrition.portion_medium_g}
+                      largePortionGrams={nutrition.portion_large_g}
                       kcalPer100g={nutrition.kcal_per_100g}
                       proteinPer100g={nutrition.protein_g}
                       fatPer100g={nutrition.fat_g}

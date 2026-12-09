@@ -15,14 +15,21 @@ STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
 
 def preprocess(path: str) -> np.ndarray:
-    img = Image.open(path).convert("RGB")
+    with Image.open(path) as source:
+        rgba = source.convert("RGBA")
+        background = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
+        img = Image.alpha_composite(background, rgba).convert("RGB")
     # коротка сторона = 256, пропорції збережені
     w, h = img.size
-    s = 256 / min(w, h)
-    img = img.resize((round(w * s), round(h * s)), Image.BILINEAR)
+    if w <= h:
+        resized_size = (256, int(256 * h / w))
+    else:
+        resized_size = (int(256 * w / h), 256)
+    img = img.resize(resized_size, Image.BILINEAR)
     # center crop 224x224
     w, h = img.size
-    left, top = (w - 224) // 2, (h - 224) // 2
+    left = round((w - 224) / 2)
+    top = round((h - 224) / 2)
     img = img.crop((left, top, left + 224, top + 224))
     # /255, нормалізація, HWC -> CHW, batch
     x = np.asarray(img, dtype=np.float32) / 255.0

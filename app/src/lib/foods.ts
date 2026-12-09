@@ -7,6 +7,9 @@ export interface FoodNutrition {
   protein_g: number;
   fat_g: number;
   carbs_g: number;
+  portion_small_g: number;
+  portion_medium_g: number;
+  portion_large_g: number;
 }
 
 export async function getFoodNutrition(
@@ -17,7 +20,7 @@ export async function getFoodNutrition(
   const { data, error } = await supabase
     .from("foods")
     .select(
-      "class_name, display_name, kcal_per_100g, protein_g, fat_g, carbs_g"
+      "class_name, display_name, kcal_per_100g, protein_g, fat_g, carbs_g, portion_small_g, portion_medium_g, portion_large_g"
     )
     .eq("class_name", className)
     .maybeSingle();
@@ -43,6 +46,9 @@ export async function getFoodNutrition(
     protein_g: Number(data.protein_g),
     fat_g: Number(data.fat_g),
     carbs_g: Number(data.carbs_g),
+    portion_small_g: Number(data.portion_small_g),
+    portion_medium_g: Number(data.portion_medium_g),
+    portion_large_g: Number(data.portion_large_g),
   };
 
   const values = [
@@ -50,6 +56,9 @@ export async function getFoodNutrition(
     nutrition.protein_g,
     nutrition.fat_g,
     nutrition.carbs_g,
+    nutrition.portion_small_g,
+    nutrition.portion_medium_g,
+    nutrition.portion_large_g,
   ];
 
   if (
@@ -58,6 +67,14 @@ export async function getFoodNutrition(
     )
   ) {
     throw new Error("Invalid nutritional information.");
+  }
+
+  if (
+    nutrition.portion_small_g <= 0 ||
+    nutrition.portion_small_g >= nutrition.portion_medium_g ||
+    nutrition.portion_medium_g >= nutrition.portion_large_g
+  ) {
+    throw new Error("Invalid portion sizes.");
   }
 
   return nutrition;
