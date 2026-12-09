@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -9,11 +8,17 @@ type PortionType = "small" | "medium" | "large" | "custom";
 type PortionSelectorProps = {
   defaultGrams: number;
   kcalPer100g: number;
+  proteinPer100g: number;
+  fatPer100g: number;
+  carbsPer100g: number;
 };
 
 export default function PortionSelector({
   defaultGrams,
   kcalPer100g,
+  proteinPer100g,
+  fatPer100g,
+  carbsPer100g,
 }: PortionSelectorProps) {
   const [selectedPortion, setSelectedPortion] =
     useState<PortionType>("medium");
@@ -51,6 +56,18 @@ export default function PortionSelector({
 
   const totalKcal = isValid
     ? Math.round((kcalPer100g * weight) / 100)
+    : null;
+
+  const totalProtein = isValid
+    ? ((proteinPer100g * weight) / 100).toFixed(1)
+    : null;
+
+  const totalFat = isValid
+    ? ((fatPer100g * weight) / 100).toFixed(1)
+    : null;
+
+  const totalCarbs = isValid
+    ? ((carbsPer100g * weight) / 100).toFixed(1)
     : null;
 
   function selectPortion(
@@ -138,8 +155,49 @@ export default function PortionSelector({
         <span>Total calories</span>
 
         <div>
-          <strong>{totalKcal ?? "—"}</strong>
+          <strong>{totalKcal ?? "\u2014"}</strong>
           <span> kcal</span>
+        </div>
+      </div>
+
+      <div className={styles.nutrition}>
+        <h3 className={styles.title}>
+          Macronutrients per portion
+        </h3>
+
+        <div className={styles.macros} aria-live="polite">
+          <div className={styles.macroCard}>
+            <span>Protein</span>
+            <strong>
+              {totalProtein ?? "\u2014"}
+              <small> g</small>
+            </strong>
+            <span>
+              {proteinPer100g.toFixed(1)} g / 100 g
+            </span>
+          </div>
+
+          <div className={styles.macroCard}>
+            <span>Fat</span>
+            <strong>
+              {totalFat ?? "\u2014"}
+              <small> g</small>
+            </strong>
+            <span>
+              {fatPer100g.toFixed(1)} g / 100 g
+            </span>
+          </div>
+
+          <div className={styles.macroCard}>
+            <span>Carbs</span>
+            <strong>
+              {totalCarbs ?? "\u2014"}
+              <small> g</small>
+            </strong>
+            <span>
+              {carbsPer100g.toFixed(1)} g / 100 g
+            </span>
+          </div>
         </div>
       </div>
     </div>

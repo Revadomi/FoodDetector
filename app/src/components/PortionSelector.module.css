@@ -1,4 +1,3 @@
-
 .container {
   display: grid;
   gap: 16px;
@@ -130,4 +129,64 @@
   font-size: 12px;
   line-height: 1.5;
   color: #a32121;
+}
+
+.nutrition {
+  display: grid;
+  gap: 12px;
+}
+
+.macros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.macroCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  padding: 14px 10px;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.macroCard > span:first-child {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.macroCard strong {
+  font-size: 24px;
+  color: var(--primary-dark);
+  overflow-wrap: anywhere;
+}
+
+.macroCard small {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.macroCard > span:last-child {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+@media (max-width: 480px) {
+  .macros {
+    gap: 6px;
+  }
+
+  .macroCard {
+    padding: 12px 8px;
+  }
+
+  .macroCard strong {
+    font-size: 20px;
+  }
 }
