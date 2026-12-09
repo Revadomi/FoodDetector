@@ -10,12 +10,21 @@ import {
 
 import type { PredictionResult } from "@/types/prediction";
 
+const MAX_FILE_SIZE = 4 * 1024 * 1024;
+
+const ALLOWED_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+];
+
 export default function Home() {
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<PredictionResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
+  const [isValidating, setIsValidating] = useState(false);
 
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [isCameraLoading, setIsCameraLoading] = useState(false);
@@ -26,7 +35,8 @@ export default function Home() {
   const streamRef = useRef<MediaStream | null>(null);
   const cameraRequestRef = useRef(0);
 
-  // Release the preview URL when the photo changes
+  const isBusy = isLoading || isCameraLoading || isValidating;
+
   useEffect(() => {
     return () => {
       if (preview) {
@@ -35,7 +45,6 @@ export default function Home() {
     };
   }, [preview]);
 
-  // Stop the camera when leaving the page
   useEffect(() => {
     return () => {
       cameraRequestRef.current += 1;
@@ -45,24 +54,54 @@ export default function Home() {
     };
   }, []);
 
-  // Connect the camera stream to the video element
   useEffect(() => {
     if (isCameraOpen && videoRef.current && streamRef.current) {
       videoRef.current.srcObject = streamRef.current;
     }
   }, [isCameraOpen]);
 
-  // Select or replace a photo
-  function handleFileChange(selectedFile: File | null) {
+  // Validate and preview the selected image
+  async function handleFileChange(selectedFile: File | null) {
     if (!selectedFile) return;
 
-    setFile(selectedFile);
-    setPreview(URL.createObjectURL(selectedFile));
-    setResult(null);
     setError(null);
+
+    if (!ALLOWED_TYPES.includes(selectedFile.type)) {
+      setError("Invalid file type. Please choose a JPG, PNG or WEBP image.");
+      return;
+    }
+
+    if (selectedFile.size > MAX_FILE_SIZE) {
+      setError("File is too large. Maximum image size is 4 MB.");
+      return;
+    }
+
+    if (selectedFile.size === 0) {
+      setError("The selected file is empty.");
+      return;
+    }
+
+    setIsValidating(true);
+
+    const imageUrl = URL.createObjectURL(selectedFile);
+
+    try {
+      const image = new Image();
+      image.src = imageUrl;
+
+      await image.decode();
+
+      setFile(selectedFile);
+      setPreview(imageUrl);
+      setResult(null);
+    } catch {
+      URL.revokeObjectURL(imageUrl);
+      setError("The image is damaged or cannot be opened.");
+    } finally {
+      setIsValidating(false);
+    }
   }
 
-  // Remove the selected photo
   function removePhoto() {
     setFile(null);
     setPreview(null);
@@ -74,9 +113,8 @@ export default function Home() {
     }
   }
 
-  // Open the device camera
   async function openCamera() {
-    if (isCameraLoading || isCameraOpen) return;
+    if (isBusy || isCameraOpen) return;
 
     setError(null);
     setIsCameraLoading(true);
@@ -155,7 +193,6 @@ export default function Home() {
     }
   }
 
-  // Close the camera and release its resources
   function closeCamera() {
     cameraRequestRef.current += 1;
 
@@ -174,7 +211,6 @@ export default function Home() {
     setIsCameraReady(false);
   }
 
-  // Capture a photo from the video stream
   function capturePhoto() {
     const video = videoRef.current;
 
@@ -220,28 +256,39 @@ export default function Home() {
           { type: "image/jpeg" }
         );
 
-        handleFileChange(capturedFile);
         closeCamera();
+        void handleFileChange(capturedFile);
       },
       "image/jpeg",
       0.9
     );
   }
 
-  // Send the photo to the prediction API
+  // Send the image to the prediction API
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (isCameraOpen || isCameraLoading || isLoading) return;
+    if (isCameraOpen || isBusy) return;
 
     if (!file) {
       setError("Choose a photo first.");
       return;
     }
 
+    if (!navigator.onLine) {
+      setError("No internet connection. Please reconnect and try again.");
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
     setResult(null);
+
+    const controller = new AbortController();
+
+    const timeoutId = window.setTimeout(() => {
+      controller.abort();
+    }, 30000);
 
     try {
       const formData = new FormData();
@@ -250,10 +297,17 @@ export default function Home() {
       const response = await fetch("/api/predict", {
         method: "POST",
         body: formData,
+        signal: controller.signal,
       });
 
+      if (response.status === 413) {
+        throw new Error("The uploaded image is too large.");
+      }
+
       if (!response.ok) {
-        throw new Error("Prediction request failed.");
+        throw new Error(
+          "Unable to analyze the image. Please try again."
+        );
       }
 
       const prediction: PredictionResult =
@@ -261,12 +315,26 @@ export default function Home() {
 
       setResult(prediction);
     } catch (requestError) {
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Something went wrong."
-      );
+      if (!navigator.onLine) {
+        setError(
+          "Internet connection lost. Please reconnect and try again."
+        );
+      } else if (
+        requestError instanceof DOMException &&
+        requestError.name === "AbortError"
+      ) {
+        setError("The request timed out. Please try again.");
+      } else if (requestError instanceof TypeError) {
+        setError("Connection failed. Please try again.");
+      } else {
+        setError(
+          requestError instanceof Error
+            ? requestError.message
+            : "Something went wrong."
+        );
+      }
     } finally {
+      window.clearTimeout(timeoutId);
       setIsLoading(false);
     }
   }
@@ -363,7 +431,7 @@ export default function Home() {
                       type="button"
                       className="remove-button"
                       onClick={removePhoto}
-                      disabled={isLoading || isCameraLoading}
+                      disabled={isBusy}
                     >
                       Remove
                     </button>
@@ -374,12 +442,15 @@ export default function Home() {
                   type="button"
                   className="upload-area"
                   onClick={() => fileInputRef.current?.click()}
-                  disabled={isLoading || isCameraLoading}
+                  disabled={isBusy}
                 >
                   <span className="upload-icon">↑</span>
+
                   <strong>Choose a food photo</strong>
+
                   <span>Click to browse your files</span>
-                  <small>JPG, PNG, WEBP</small>
+
+                  <small>JPG, PNG, WEBP · Max 4 MB</small>
                 </button>
               )}
 
@@ -387,16 +458,12 @@ export default function Home() {
                 ref={fileInputRef}
                 className="file-input"
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 aria-label="Choose a food photo"
                 tabIndex={-1}
-                disabled={
-                  isLoading ||
-                  isCameraOpen ||
-                  isCameraLoading
-                }
+                disabled={isBusy || isCameraOpen}
                 onChange={(event) => {
-                  handleFileChange(
+                  void handleFileChange(
                     event.target.files?.[0] ?? null
                   );
 
@@ -410,7 +477,7 @@ export default function Home() {
                     type="button"
                     className="secondary-button"
                     onClick={() => fileInputRef.current?.click()}
-                    disabled={isLoading || isCameraLoading}
+                    disabled={isBusy}
                   >
                     Choose file
                   </button>
@@ -419,7 +486,7 @@ export default function Home() {
                     type="button"
                     className="secondary-button"
                     onClick={openCamera}
-                    disabled={isLoading || isCameraLoading}
+                    disabled={isBusy}
                   >
                     {isCameraLoading
                       ? "Opening camera..."
@@ -441,23 +508,39 @@ export default function Home() {
               <button
                 className="analyze-button"
                 type="submit"
-                disabled={
-                  isLoading ||
-                  !file ||
-                  isCameraOpen ||
-                  isCameraLoading
-                }
+                disabled={isBusy || !file || isCameraOpen}
               >
-                {isLoading
-                  ? "Analyzing..."
-                  : "Analyze food"}
+                {isLoading ? (
+                  <>
+                    <span className="button-spinner" />
+                    Analyzing...
+                  </>
+                ) : isValidating ? (
+                  "Checking image..."
+                ) : (
+                  "Analyze food"
+                )}
               </button>
             </form>
 
             {error && (
-              <p className="error" role="alert">
-                {error}
-              </p>
+              <div className="error" role="alert">
+                <span className="error-icon">!</span>
+
+                <div className="error-content">
+                  <strong>Something went wrong</strong>
+                  <p>{error}</p>
+                </div>
+
+                <button
+                  type="button"
+                  className="error-close"
+                  aria-label="Dismiss error"
+                  onClick={() => setError(null)}
+                >
+                  ×
+                </button>
+              </div>
             )}
 
             <p className="upload-hint">
@@ -469,6 +552,7 @@ export default function Home() {
           <section
             className="card results-card"
             aria-live="polite"
+            aria-busy={isLoading}
           >
             <h2>Analysis results</h2>
 
@@ -476,20 +560,26 @@ export default function Home() {
               Discover what&apos;s in your meal.
             </p>
 
-            {!result ? (
+            {isLoading ? (
+              <div className="empty-state loading-state">
+                <div className="loading-spinner" />
+
+                <h3>Analyzing your meal...</h3>
+
+                <p>
+                  Identifying your food and calculating
+                  its nutritional value.
+                </p>
+              </div>
+            ) : !result ? (
               <div className="empty-state">
                 <span className="empty-icon">◎</span>
 
-                <h3>
-                  {isLoading
-                    ? "Analyzing your meal..."
-                    : "No results yet"}
-                </h3>
+                <h3>No results yet</h3>
 
                 <p>
-                  {isLoading
-                    ? "Please wait a moment."
-                    : "Upload and analyze a food photo to see its nutritional information here."}
+                  Upload and analyze a food photo to see
+                  its nutritional information here.
                 </p>
               </div>
             ) : (
