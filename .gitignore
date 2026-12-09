@@ -28,3 +28,6 @@ env/
 model/data/
 model/*.pt
 model/wandb/
+
+# TypeScript build cache
+*.tsbuildinfo
