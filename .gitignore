@@ -31,3 +31,4 @@ model/wandb/
 
 # TypeScript build cache
 *.tsbuildinfo
+.vercel
