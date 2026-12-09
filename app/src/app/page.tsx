@@ -12,7 +12,16 @@ import {
   type RecognitionResult,
 } from "@/lib/inference";
 
+import {
+  getFoodNutrition,
+  type FoodNutrition,
+} from "@/lib/foods";
+
+import PortionSelector from "@/components/PortionSelector";
+
 const MAX_FILE_SIZE = 4 * 1024 * 1024;
+
+const DEFAULT_PORTION_GRAMS = 150;
 
 const ALLOWED_TYPES = [
   "image/jpeg",
@@ -22,8 +31,16 @@ const ALLOWED_TYPES = [
 
 export default function Home() {
   const [file, setFile] = useState<File | null>(null);
+
   const [result, setResult] =
     useState<RecognitionResult | null>(null);
+
+  const [nutrition, setNutrition] =
+    useState<FoodNutrition | null>(null);
+
+  const [nutritionError, setNutritionError] =
+    useState<string | null>(null);
+
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
@@ -64,6 +81,12 @@ export default function Home() {
     }
   }, [isCameraOpen]);
 
+  function clearResults() {
+    setResult(null);
+    setNutrition(null);
+    setNutritionError(null);
+  }
+
   async function handleFileChange(selectedFile: File | null) {
     if (!selectedFile) return;
 
@@ -98,7 +121,7 @@ export default function Home() {
 
       setFile(selectedFile);
       setPreview(imageUrl);
-      setResult(null);
+      clearResults();
     } catch {
       URL.revokeObjectURL(imageUrl);
       setError("The image is damaged or cannot be opened.");
@@ -110,8 +133,8 @@ export default function Home() {
   function removePhoto() {
     setFile(null);
     setPreview(null);
-    setResult(null);
     setError(null);
+    clearResults();
 
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
@@ -288,12 +311,44 @@ export default function Home() {
 
     setIsLoading(true);
     setError(null);
-    setResult(null);
+    clearResults();
 
     try {
       const prediction = await recognizeFood(file);
 
       setResult(prediction);
+
+      try {
+        const foodNutrition = await getFoodNutrition(
+          prediction.class
+        );
+
+        setNutrition(foodNutrition);
+      } catch (databaseError) {
+        console.error(
+          "Nutrition lookup error:",
+          databaseError
+        );
+
+        if (!navigator.onLine) {
+          setNutritionError(
+            "Internet connection lost. Nutritional information could not be loaded."
+          );
+        } else if (
+          !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+          !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+        ) {
+          setNutritionError(
+            "The nutrition database is not configured yet."
+          );
+        } else {
+          setNutritionError(
+            databaseError instanceof Error
+              ? databaseError.message
+              : "Unable to load nutritional information."
+          );
+        }
+      }
     } catch (recognitionError) {
       console.error(
         "Food recognition error:",
@@ -544,10 +599,16 @@ export default function Home() {
               <div className="empty-state loading-state">
                 <div className="loading-spinner" />
 
-                <h3>Analyzing your meal...</h3>
+                <h3>
+                  {result
+                    ? "Loading nutritional information..."
+                    : "Analyzing your meal..."}
+                </h3>
 
                 <p>
-                  Identifying your food using the AI model.
+                  {result
+                    ? "Retrieving food data from the nutrition database."
+                    : "Identifying your food using the AI model."}
                 </p>
               </div>
             ) : !result ? (
@@ -576,14 +637,52 @@ export default function Home() {
                   </div>
 
                   <div className="calorie-small">
-                    <strong>—</strong>
+                    <strong>
+                      {nutrition
+                        ? Math.round(nutrition.kcal_per_100g)
+                        : "\u2014"}
+                    </strong>
+
                     <span>kcal / 100 g</span>
                   </div>
                 </div>
 
-                <p className="subtitle">
-                  Nutritional information is currently unavailable.
-                </p>
+                {nutrition ? (
+                  <>
+                    <p className="subtitle">
+                      Nutrition reference: {nutrition.display_name}
+                    </p>
+
+                    <p className="subtitle">
+                      Portion sizes are estimates. Enter the actual
+                      weight for a more accurate calculation.
+                    </p>
+
+                    <PortionSelector
+                      key={result.class}
+                      defaultGrams={DEFAULT_PORTION_GRAMS}
+                      kcalPer100g={nutrition.kcal_per_100g}
+                      proteinPer100g={nutrition.protein_g}
+                      fatPer100g={nutrition.fat_g}
+                      carbsPer100g={nutrition.carbs_g}
+                    />
+                  </>
+                ) : (
+                  <div className="error" role="alert">
+                    <span className="error-icon">!</span>
+
+                    <div className="error-content">
+                      <strong>
+                        Nutritional information unavailable
+                      </strong>
+
+                      <p>
+                        {nutritionError ??
+                          "Unable to load nutritional information."}
+                      </p>
+                    </div>
+                  </div>
+                )}
 
                 <div className="predictions">
                   <h3>Top 5 predictions</h3>
