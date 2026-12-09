@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -9,6 +8,7 @@ import {
 } from "react";
 
 import type { PredictionResult } from "@/types/prediction";
+import PortionSelector from "@/components/PortionSelector";
 
 const MAX_FILE_SIZE = 4 * 1024 * 1024;
 
@@ -606,19 +606,10 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className="portion-info">
-                  <span>Estimated portion</span>
-                  <strong>{result.portionGrams} g</strong>
-                </div>
-
-                <div className="calorie-total">
-                  <span>Total calories</span>
-
-                  <div>
-                    <strong>{result.totalKcal}</strong>
-                    <span> kcal</span>
-                  </div>
-                </div>
+                <PortionSelector
+                  defaultGrams={result.portionGrams}
+                  kcalPer100g={result.kcalPer100g}
+                />
 
                 <div className="predictions">
                   <h3>Top 5 predictions</h3>
